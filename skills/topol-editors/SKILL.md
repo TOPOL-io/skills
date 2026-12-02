@@ -189,8 +189,9 @@ Lookups (read when a playbook points to them):
   `onEditorError` / `onEditorClose`.
 - Do not add a CDN `<script>` tag to an app that has a bundler, and do not move
   a script-tag page to npm as part of an upgrade unless the user asks.
-- Do not touch stored template JSON. v4 opens v3 templates as they are. Email
-  templates and landing page templates are not interchangeable.
+- Do not touch stored template JSON. v4 opens v3 templates as they are, and
+  templates are compatible between the two editors: either one loads the
+  other's JSON with `load()`.
 - Do not silence a migration's type errors with `any`; they mark the code that
   must change.
 - Run the project's own checks (typecheck, lint, build, tests) and report the

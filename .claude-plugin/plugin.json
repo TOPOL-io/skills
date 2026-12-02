@@ -1,7 +1,7 @@
 {
   "name": "topol-editors",
   "description": "Official Topol.io skill for the Topol editors: surveys the host app, then integrates the Email Editor (v4) and Landing Page Editor with the @topol.io/editor* 1.x npm packages, adds the Landing Page Editor to an existing integration, upgrades 0.x or 1.0.0 prerelease npm integrations to 1.x, or upgrades script-tag Email Editor integrations from v3 to v4.",
-  "version": "4.0.0",
+  "version": "4.0.1",
   "author": {
     "name": "Topol.io",
     "url": "https://topol.io"
