@@ -134,12 +134,15 @@ await editor.destroy(); // clean up
 - **Environments.** `stage` is accepted but ignored: the Landing Page Editor
   always loads the production bundle unless `loaderUrl` is given. One loader
   URL per page. Do not promise dev/staging environments.
-- **Templates are a different format.** Landing page JSON and email template
-  JSON are not interchangeable. In an app that already stores email templates,
-  do not write landing pages into the same store without a way to tell them
-  apart; where pages are stored and how they are published is the user's
-  decision. Wire `onSave` (returning its promise) and leave a marked TODO
-  rather than inventing an endpoint.
+- **Templates are compatible between the editors.** An email template loads
+  in the Landing Page Editor and a landing page template loads in the Email
+  Editor: pass the saved JSON to the other editor's `load()`. No conversion
+  step is needed, so "turn this campaign into a landing page" is a `load()`
+  call, not a migration. The saved HTML is still different (an email versus a
+  web page), so in an app that already stores email templates, keep a way to
+  tell which editor a record was last saved from. Where pages are stored and
+  how they are published is the user's decision: wire `onSave` (returning its
+  promise) and leave a marked TODO rather than inventing an endpoint.
 - **Content Security Policy.** Allow `v1.page-assets.topol.io` in `script-src`
   and `frame-src`.
 - **Account.** The app's domains must be on the API token's Allowed domains

@@ -6,7 +6,7 @@
   },
   "metadata": {
     "description": "Official Topol.io skills and plugins for AI coding agents",
-    "version": "4.0.0"
+    "version": "4.0.1"
   },
   "plugins": [
     {

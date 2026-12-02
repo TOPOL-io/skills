@@ -25,6 +25,10 @@ async getNonce() {
 }
 ```
 
+- **`authorize.apiKey` with nonces.** With `getNonce` the app may leave
+  `authorize.apiKey` out (Topol Cloud still needs it); the nonce then names the
+  credential. Keep it when the app already passes it. The backend needs the
+  public key either way, as `credPk` in the nonce payload.
 - **Where it goes.** Core and the script-tag factories: a top-level callback
   next to `config`. React and Svelte: the `getNonce` prop. Vue: a member of the
   `callbacks` prop (never an event). Type: `INonceAuthCallbacks['getNonce']`.
