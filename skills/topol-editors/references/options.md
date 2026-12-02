@@ -205,65 +205,11 @@ take the same as `stage` / `loaderUrl` props. Leave both unset in production cod
 
 ## Nonce authentication and Topol Cloud
 
-Nonce authentication is the recommended setup for either editor; add it by
-default (step 7 of the skill says when not to). Passing a `getNonce`
-callback switches the editor from the public API key alone to short-lived `nc_`
-nonces created on the app's backend with the Secret key. There is no separate
-option: the presence of the callback enables it, and the `api.*` endpoints and
-callbacks keep working as before.
-
-```ts
-async getNonce() {
-  // Runs on the host page with first-party session cookies.
-  const response = await fetch('/api/topol/nonce', { method: 'POST' });
-  if (!response.ok) throw new Error('Could not get a Topol nonce');
-  return (await response.json()).nonce;   // a fresh nc_ token
-}
-```
-
-- Where it goes: core — next to the other callbacks; React and Svelte — the
-  `getNonce` prop; Vue — a member of the `callbacks` prop (never an event). It
-  works on `EmailEditor` and `LandingPageEditor`. Type: `INonceAuthCallbacks['getNonce']`.
-- The backend endpoint answers only signed-in users, binds the nonce to the
-  same `entityId` as `authorize.entityId` (taken from the session, not from the
-  request), expires it within an hour, and keeps the Secret key (`sk_`) on the
-  server. It signs the nonce itself, with no call to Topol:
-
-  ```ts
-  import { createHash, createHmac } from 'node:crypto';
-
-  // nc_<base64url(payload)>.<base64url(HMAC-SHA256(base64url(payload), key))>
-  export function signTopolNonce(entityId: string | number): string {
-    const raw = process.env.TOPOL_SECRET_KEY!;                 // server-only
-    const secret = raw.startsWith('sk_') ? raw : `sk_${raw}`;  // keys issued before the prefix
-    const key = createHash('sha256').update(secret).digest('hex');
-    const payload = {
-      credPk: process.env.TOPOL_API_KEY!,        // the same value as authorize.apiKey
-      entityId: String(entityId),                // the same value as authorize.entityId
-      exp: Math.floor(Date.now() / 1000) + 3600, // whole Unix seconds, one hour at most
-    };
-    const body = Buffer.from(JSON.stringify(payload)).toString('base64url');
-    const signature = createHmac('sha256', key).update(body).digest('base64url');
-    return `nc_${body}.${signature}`;
-  }
-  ```
-
-  Expose it as `POST /api/topol/nonce` (or the app's own convention) returning
-  `{ nonce }`, behind the app's existing session check. The public key is
-  usually already in a browser-exposed variable; the server reads the same value.
-  For another backend language, port this function: HMAC-SHA256 keyed with the
-  SHA-256 hex digest of the Secret key, URL-safe Base64 without padding. PHP code
-  and the full format are in the guides:
-  <https://docs.topol.io/email-editor/guide/nonce-authentication.html>,
-  <https://docs.topol.io/landing-page-editor/guide/nonce-authentication.html>.
-- A first nonce that cannot be obtained reports `onEditorError` with
-  `source: 'authorize'`; a failed refresh reports `source: 'nonceAuth'` while the
-  editor keeps working on the last valid nonce.
-- `cloud: { enabled: true }` (Email Editor) moves storage into Topol Cloud and
-  requires `getNonce`; `init` rejects without it.
-
-Add Topol Cloud only when the user asks. For the nonce endpoint, use the app's
-existing session handling; when you cannot find it, ask instead of inventing one.
+Passing a `getNonce` callback switches either editor from the public API key
+alone to short-lived nonces signed by the app's backend; it is the recommended
+setup. `cloud: { enabled: true }` (Email Editor) moves storage into Topol Cloud
+and requires `getNonce`. The callback placement per package, the backend signing
+code and the Cloud rules are in `nonce-and-cloud.md`.
 
 ## TypeScript
 
