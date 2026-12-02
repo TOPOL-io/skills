@@ -24,27 +24,44 @@
 
 ---
 
-## Skills
+## Skill
+
+One skill, [`topol-editors`](skills/topol-editors/SKILL.md), covers every Topol editor task. It
+surveys the host repo first (no integration, `@topol.io/editor*` 0.x, a prerelease, stable 1.x, or
+the plain `<script>` loader), tells you what it found, and follows the matching playbook:
+
+| You ask for | The repo has | What the skill does |
+| --- | --- | --- |
+| An editor (Email, Landing Page, or both) | No Topol integration | First-time integration on `@topol.io/editor*` 1.x: picks the package for the framework, wires options, callbacks, the API key and nonce authentication |
+| The Landing Page Editor | npm 1.x | Adds it next to the Email Editor |
+| The Landing Page Editor | npm 0.x (`0.3.0`) | Explains that it needs 1.x, migrates the Email Editor code after your go-ahead, then adds it |
+| The Landing Page Editor | Script-tag Email Editor | Adds it on its own; the Email Editor page stays as it is |
+| An upgrade | npm 0.x or a `1.0.0` prerelease | 0.x → 1.x (Email Editor v3 → v4): instance API, object callback payloads, section and `entityId` renames, renamed types, Svelte 5 callback props, v4 loader |
+| An upgrade | Script tag v3 (`TopolPlugin.init`) | v3 → v4 loader and `TopolEmailEditor` instance, renamed options and callbacks, autosave endpoints and CORS |
 
 The Topol editors (Email Editor, Landing Page Editor, more to come) ship together in the
-`@topol.io/editor*` npm packages (`editor`, `editor-react`, `editor-vue`, `editor-svelte`), and the
-Email Editor can also be embedded with a plain `<script>` tag. Names of the npm skills carry the
-**npm major**; the table maps it to the runtime of each editor.
+`@topol.io/editor*` npm packages (`editor`, `editor-react`, `editor-vue`, `editor-svelte`); both can
+also be embedded with a plain `<script>` tag. Every route runs the project's own checks and reports
+the decisions only a human can make.
 
-| Skill | Purpose | npm `@topol.io/editor*` | Email Editor | Landing Page Editor |
-| --- | --- | --- | --- | --- |
-| [`topol-editors-integration`](skills/topol-editors-integration/SKILL.md) | First-time integration: picks the package for the framework, wires options, callbacks and the API key | 1.x (`^1`) | v4 | v1 |
-| [`topol-editors-upgrade-v1`](skills/topol-editors-upgrade-v1/SKILL.md) | Upgrade 0.x or a `1.0.0` prerelease → 1.x: instance API, object callback payloads, section and `entityId` renames, removed aliases and renamed types, Svelte 5 callback props, v4 loader, optional nonce authentication and Topol Cloud | 0.x / 1.0.0 prerelease → 1.x | v3 → v4 | v1 (new for 0.x) |
-| [`topol-editors-upgrade-email-v4`](skills/topol-editors-upgrade-email-v4/SKILL.md) | Upgrade a script-tag integration (no npm): v4 loader and `TopolEmailEditor` instance, object callback payloads, renamed options and callbacks, changed defaults, autosave endpoints and CORS | — (script tag) | v3 → v4 | not affected |
+**Nonce authentication is the default.** On every route, when the repo has a server that can host
+the endpoint, the skill plans [nonce authentication](https://docs.topol.io/email-editor/guide/nonce-authentication.html)
+as the last stage: it finishes the work you asked for, then asks before adding the endpoint. For a statically hosted app
+it keeps the API key and reports what the backend needs.
 
-The npm skills cover the core package and the React, Vue and Svelte wrappers. Every skill
-runs the project's own checks and reports the decisions only a human can make.
+| Integration | Email Editor | Landing Page Editor |
+| --- | --- | --- |
+| npm `@topol.io/editor*` 1.x (`^1`, `latest`) | v4 | v1 |
+| npm `@topol.io/editor*` 0.x (`0.3.0`) | v3 | not available |
+| Script tag | v3 or v4 loader | v1 loader |
 
-> **Versions.** 1.x is the stable line and the `latest` dist-tag; the skills install `^1`. `0.3.0`
-> (Email Editor v3 API) is the previous major. The `1.0.0` prereleases differ from the release: up
-> to `alpha.9` they use the v3 API, `alpha.10` has the v4 API under older names, and `alpha.11`
-> still accepts names that `1.0.0` removes; the upgrade skill covers all three.
-> `@topol.io/editor-svelte` 1.x needs Svelte 5.
+> **Versions.** 1.x is the stable line and the `latest` dist-tag; the skill installs `^1`. `0.3.0`
+> (Email Editor v3 API) is the previous major. The `1.0.0` prereleases differ from the release and
+> have their own playbook. `@topol.io/editor-svelte` 1.x needs Svelte 5.
+
+> **Coming from the 3.x skills?** `topol-editors-integration`, `topol-editors-upgrade-v1` and
+> `topol-editors-upgrade-email-v4` are merged into `topol-editors`. Remove the old ones and install
+> this one.
 
 ## Install
 
@@ -62,19 +79,28 @@ markdown into your project.
 
 ```bash
 npx skills@latest add TOPOL-io/skills            # install
-npx skills@latest use TOPOL-io/skills@topol-editors-integration   # one-off, no install
+npx skills@latest use TOPOL-io/skills@topol-editors   # one-off, no install
 ```
 
-**Manual.** Point your agent at `skills/<skill>/SKILL.md` and its `references/`
+**Manual.** Point your agent at `skills/topol-editors/SKILL.md` and its `references/`
 directory. Cursor rules, Copilot instructions and `AGENTS.md` accept the same content.
 
 ## Usage
 
-Run inside the app that embeds the editor:
+Run inside the app that embeds the editor. The quickest start is to call the skill with no request:
+it looks at the repo and offers the options that fit it (integrate, upgrade, add the Landing Page
+Editor, add nonce authentication).
+
+```
+> /topol-editors
+```
+
+Or say what you want:
 
 ```
 > add the Topol email editor to this app
 > add a Topol landing page editor screen
+> what would it take to get the Topol landing page editor into this app?
 > upgrade this app to @topol.io/editor 1.x (Email Editor v4)
 > upgrade our script-tag Topol email editor from v3 to v4
 ```
